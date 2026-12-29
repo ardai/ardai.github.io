@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p .env
+export npm_config_cache="$PWD/.env/npm-cache"
+npm install --prefix .env/runtime --no-audit --no-fund node@24.24.0 npm@11.21.3
+export PATH="$PWD/.env/runtime/node_modules/.bin:$PATH"
+cp package.json package-lock.json .env/
+npm ci --prefix .env --no-audit --no-fund
+if [ ! -e node_modules ] && [ ! -L node_modules ]; then
+  ln -s .env/node_modules node_modules
+elif [ "$(readlink node_modules || true)" != ".env/node_modules" ]; then
+  echo "An existing node_modules occupies the path needed for the .env link." >&2
+  exit 1
+fi

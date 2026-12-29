@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.env/runtime/node_modules/.bin:$PATH"
+export ASTRO_TELEMETRY_DISABLED=1
+if [ ! -x .env/runtime/node_modules/.bin/node ] || [ ! -x node_modules/.bin/astro ]; then
+  echo "Run ./scripts/setup first to install the local environment." >&2
+  exit 1
+fi
+command=${1:-dev}
+if [ "$#" -gt 0 ]; then shift; fi
+exec npm run "$command" -- "$@"
